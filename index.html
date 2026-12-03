@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мої фільми та серіали</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a5f;
+      --accent: #0f766e;
+      --accent-soft: #fef9c3;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --error: #b91c1c;
+      --ok: #15803d;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 9px 15px;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    button.active,
+    button:hover:not(:disabled) {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    button.primary-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary-btn:hover:not(:disabled) {
+      background: #115e59;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 18px 0;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .dropcap::first-letter {
+      float: left;
+      font-size: 2.3rem;
+      line-height: 1;
+      padding-right: 7px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0;
+    }
+
+    select,
+    input,
+    textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    .poster-box {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0f172a;
+      overflow: hidden;
+    }
+
+    .poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-content {
+      padding: 15px;
+      flex: 1;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+      color: var(--primary);
+    }
+
+    .meta {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .pager {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid #eab308;
+    }
+
+    .msg-error {
+      color: var(--error);
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .msg-ok {
+      color: var(--ok);
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Мої фільми та серіали</h1>
+      <p>Особистий список переглядів: фільтр за статусом, сторінки, підбір за жанром і додавання записів</p>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-target="tab-catalog">Список переглядів</button>
+      <button type="button" class="tab-btn" data-target="tab-add">Підбір і додавання</button>
+      <button type="button" class="tab-btn" data-target="tab-table">Таблиця та JSON</button>
+    </div>
+
+    <section id="tab-catalog" class="panel active">
+      <h2>Колекція переглядів</h2>
+      <p class="dropcap" style="margin-top: 8px;">
+        Переглядайте збережені фільми та серіали, фільтруйте їх за статусом та перемикайте сторінки каталогу.
+      </p>
+
+      <div class="toolbar">
+        <div>
+          <label for="statusSelect"><strong>Статус:</strong> </label>
+          <select id="statusSelect">
+            <option value="all">Усі</option>
+            <option value="Переглянуто">Переглянуто</option>
+            <option value="У планах">У планах</option>
+            <option value="У процесі">У процесі</option>
+          </select>
+        </div>
+        <div id="summaryText" class="meta" style="margin: 0;"></div>
+      </div>
+
+      <div id="cardsGrid" class="grid"></div>
+
+      <div class="pager">
+        <button type="button" id="prevBtn">Назад</button>
+        <span id="pageText" style="font-weight: 600;">Сторінка 1 з 1</span>
+        <button type="button" id="nextBtn">Далі</button>
+      </div>
+    </section>
+
+    <section id="tab-add" class="panel">
+      <h2>Підбір за жанром</h2>
+      <div class="toolbar" style="justify-content: flex-start;">
+        <input type="text" id="genreSearchInput" placeholder="фантастика, драма або детектив" />
+        <button type="button" id="genreSearchBtn" class="primary-btn">Підібрати</button>
+      </div>
+      <div id="searchMsg"></div>
+      <div id="searchBox" class="box" style="display: none;"></div>
+
+      <hr />
+
+      <h2>Додати фільм або серіал</h2>
+      <form id="addForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="titleField">Назва *</label>
+            <input type="text" id="titleField" placeholder="Інтерстеллар" />
+          </div>
+          <div class="field">
+            <label for="yearField">Рік *</label>
+            <input type="number" id="yearField" placeholder="2014" />
+          </div>
+          <div class="field">
+            <label for="genreField">Жанр *</label>
+            <input type="text" id="genreField" placeholder="фантастика" />
+          </div>
+          <div class="field">
+            <label for="statusField">Статус</label>
+            <select id="statusField">
+              <option value="У планах">У планах</option>
+              <option value="У процесі">У процесі</option>
+              <option value="Переглянуто">Переглянуто</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ratingField">Оцінка (1–10)</label>
+            <input type="number" step="0.1" min="1" max="10" id="ratingField" placeholder="9" />
+          </div>
+          <div class="field">
+            <label for="posterField">Посилання на постер</label>
+            <input type="text" id="posterField" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="field" style="margin-top: 12px;">
+          <label for="noteField">Нотатка</label>
+          <textarea id="noteField" rows="2" placeholder="Короткий коментар"></textarea>
+        </div>
+        <div style="margin-top: 12px;">
+          <button type="submit" class="primary-btn">Додати до списку</button>
+        </div>
+      </form>
+      <div id="formMsg"></div>
+    </section>
+
+    <section id="tab-table" class="panel">
+      <h2>Таблиця списку</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Назва</th>
+            <th>Рік</th>
+            <th>Жанр</th>
+            <th>Статус</th>
+            <th>Оцінка</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+
+      <hr />
+
+      <h2>Дані у форматі JSON</h2>
+      <div class="toolbar" style="justify-content: flex-start;">
+        <button type="button" id="toggleJsonBtn">Показати / сховати JSON</button>
+      </div>
+      <pre id="jsonBox" class="box" style="display: none; white-space: pre-wrap; font-size: 0.85rem;"></pre>
+    </section>
+  </div>
+
+  <script>
+    function makeFallbackPoster(title, year) {
+      const safeTitle = String(title).replace(/[<>&"]/g, "");
+      const safeYear = String(year || "").replace(/[<>&"]/g, "");
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="375" viewBox="0 0 600 375">' +
+        '<defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">' +
+        '<stop offset="0%" stop-color="#1e3a5f" />' +
+        '<stop offset="100%" stop-color="#0f766e" />' +
+        '</linearGradient></defs>' +
+        '<rect width="600" height="375" fill="url(#bg)" />' +
+        '<text x="300" y="175" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="28" font-weight="bold">' + safeTitle + '</text>' +
+        '<text x="300" y="215" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="20">' + safeYear + '</text>' +
+        '</svg>';
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const items = [
+      {
+        id: 1,
+        title: "Прибуття",
+        year: 2016,
+        genre: "фантастика",
+        status: "Переглянуто",
+        rating: 9.2,
+        note: "Фантастика про мову та час.",
+        queryName: "Arrival",
+        poster: makeFallbackPoster("Прибуття", 2016)
+      },
+      {
+        id: 2,
+        title: "Темрява",
+        year: 2017,
+        genre: "детектив",
+        status: "Переглянуто",
+        rating: 9.0,
+        note: "Детективний серіал про таємниці містечка.",
+        queryName: "Dark",
+        poster: makeFallbackPoster("Темрява", 2017)
+      },
+      {
+        id: 3,
+        title: "Дюна: Частина друга",
+        year: 2024,
+        genre: "фантастика",
+        status: "У планах",
+        rating: 8.9,
+        note: "Продовження історії на Арракісі.",
+        queryName: "Dune",
+        poster: makeFallbackPoster("Дюна: Частина друга", 2024)
+      },
+      {
+        id: 4,
+        title: "Після сонця",
+        year: 2022,
+        genre: "драма",
+        status: "У процесі",
+        rating: 8.7,
+        note: "Камерна драма про спогади з відпустки.",
+        queryName: "Aftersun",
+        poster: makeFallbackPoster("Після сонця", 2022)
+      },
+      {
+        id: 5,
+        title: "Ножі наголо",
+        year: 2019,
+        genre: "детектив",
+        status: "Переглянуто",
+        rating: 8.4,
+        note: "Легкий детектив із загадковим убивством.",
+        queryName: "Knives Out",
+        poster: makeFallbackPoster("Ножі наголо", 2019)
+      },
+      {
+        id: 6,
+        title: "Ведмідь",
+        year: 2022,
+        genre: "драма",
+        status: "У планах",
+        rating: 8.8,
+        note: "Драма про роботу на кухні ресторану.",
+        queryName: "The Bear",
+        poster: makeFallbackPoster("Ведмідь", 2022)
+      }
+    ];
+
+    const genreTips = {
+      "фантастика": "Рекомендуємо: «Прибуття» (2016) або «Дюна: Частина друга» (2024).",
+      "драма": "Рекомендуємо: «Після сонця» (2022) або «Ведмідь» (2022).",
+      "детектив": "Рекомендуємо: «Темрява» (2017) або «Ножі наголо» (2019)."
+    };
+
+    let page = 1;
+    const perPage = 3;
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-target");
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(targetId).classList.add("active");
+      });
+    });
+
+    function getFilteredItems() {
+      const selected = document.getElementById("statusSelect").value;
+      if (selected === "all") return items;
+      return items.filter((item) => item.status === selected);
+    }
+
+    function renderAll() {
+      const filtered = getFilteredItems();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (page > totalPages) page = totalPages;
+
+      const start = (page - 1) * perPage;
+      const pageItems = filtered.slice(start, start + perPage);
+
+      const grid = document.getElementById("cardsGrid");
+      grid.textContent = "";
+
+      if (pageItems.length === 0) {
+        const p = document.createElement("p");
+        p.textContent = "За вибраним статусом записів немає.";
+        grid.appendChild(p);
+      } else {
+        pageItems.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "card";
+
+          const posterBox = document.createElement("div");
+          posterBox.className = "poster-box";
+
+          const fallbackUrl = makeFallbackPoster(item.title, item.year);
+          const img = document.createElement("img");
+          img.src = item.poster || fallbackUrl;
+          img.alt = "Постер " + item.title;
+          img.onerror = function () {
+            this.onerror = null;
+            this.src = fallbackUrl;
+          };
+          posterBox.appendChild(img);
+
+          const content = document.createElement("div");
+          content.className = "card-content";
+
+          const h3 = document.createElement("h3");
+          h3.textContent = item.title + " (" + item.year + ")";
+
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = "Жанр: " + item.genre + " | Статус: " + item.status + " | Оцінка: " + item.rating;
+
+          const note = document.createElement("p");
+          note.textContent = item.note || "Без нотатки.";
+
+          content.appendChild(h3);
+          content.appendChild(meta);
+          content.appendChild(note);
+
+          card.appendChild(posterBox);
+          card.appendChild(content);
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById("pageText").textContent = "Сторінка " + page + " з " + totalPages;
+      document.getElementById("prevBtn").disabled = page <= 1;
+      document.getElementById("nextBtn").disabled = page >= totalPages;
+
+      const counts = items.reduce((acc, item) => {
+        acc[item.status] = (acc[item.status] || 0) + 1;
+        return acc;
+      }, {});
+      const summary = Object.entries(counts)
+        .map(([k, v]) => k + ": " + v)
+        .join(", ");
+      document.getElementById("summaryText").textContent = "Усього: " + items.length + " (" + summary + ")";
+
+      const tbody = document.getElementById("tableBody");
+      tbody.textContent = "";
+      items.forEach((item) => {
+        const tr = document.createElement("tr");
+        [item.title, item.year, item.genre, item.status, item.rating].forEach((val) => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadPostersFromApi() {
+      for (const item of items) {
+        if (!item.queryName || item.customPoster) continue;
+        try {
+          const resp = await fetch("https://api.tvmaze.com/singlesearch/shows?q=" + encodeURIComponent(item.queryName));
+          if (!resp.ok) continue;
+          const data = await resp.json();
+          const imgUrl = data && data.image && (data.image.original || data.image.medium);
+          if (imgUrl) {
+            item.poster = imgUrl.replace(/^http:\/\//i, "https://");
+            renderAll();
+          }
+        } catch (_) {
+          // Залишаємо запасний постер
+        }
+      }
+    }
+
+    document.getElementById("statusSelect").addEventListener("change", () => {
+      page = 1;
+      renderAll();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (page > 1) {
+        page--;
+        renderAll();
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      page++;
+      renderAll();
+    });
+
+    document.getElementById("genreSearchBtn").addEventListener("click", () => {
+      const input = document.getElementById("genreSearchInput");
+      const msg = document.getElementById("searchMsg");
+      const box = document.getElementById("searchBox");
+      const query = input.value.trim().toLowerCase();
+
+      msg.textContent = "";
+      msg.className = "";
+      box.style.display = "none";
+
+      if (!query) {
+        msg.textContent = "Введіть жанр для підбору.";
+        msg.className = "msg-error";
+        return;
+      }
+
+      if (/^\d+$/.test(query)) {
+        msg.textContent = "Введіть назву жанру словами, а не цифрами.";
+        msg.className = "msg-error";
+        return;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(genreTips, query)) {
+        box.textContent = genreTips[query];
+        box.style.display = "block";
+        msg.textContent = "Знайдено підказку.";
+        msg.className = "msg-ok";
+      } else {
+        msg.textContent = "Жанр не знайдено. Спробуйте: фантастика, драма або детектив.";
+        msg.className = "msg-error";
+      }
+
+      input.value = "";
+    });
+
+    document.getElementById("addForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("titleField").value.trim();
+      const year = Number(document.getElementById("yearField").value);
+      const genre = document.getElementById("genreField").value.trim().toLowerCase();
+      const status = document.getElementById("statusField").value;
+      const ratingVal = document.getElementById("ratingField").value;
+      const rating = ratingVal ? Number(ratingVal) : 8.0;
+      const posterInput = document.getElementById("posterField").value.trim();
+      const note = document.getElementById("noteField").value.trim();
+      const msg = document.getElementById("formMsg");
+
+      if (!title || !genre || Number.isNaN(year) || year < 1900 || year > 2030) {
+        msg.textContent = "Заповніть назву, жанр та рік (1900–2030).";
+        msg.className = "msg-error";
+        return;
+      }
+
+      let resolvedPoster = posterInput || makeFallbackPoster(title, year);
+      const isCustom = Boolean(posterInput);
+
+      if (!isCustom) {
+        try {
+          const resp = await fetch("https://api.tvmaze.com/singlesearch/shows?q=" + encodeURIComponent(title));
+          if (resp.ok) {
+            const data = await resp.json();
+            const imgUrl = data && data.image && (data.image.original || data.image.medium);
+            if (imgUrl) resolvedPoster = imgUrl.replace(/^http:\/\//i, "https://");
+          }
+        } catch (_) {
+          // Залишаємо запасний постер
+        }
+      }
+
+      items.unshift({
+        id: Date.now(),
+        title,
+        year,
+        genre,
+        status,
+        rating: Number.isNaN(rating) ? 8.0 : rating,
+        note,
+        customPoster: isCustom,
+        poster: resolvedPoster
+      });
+
+      if (!genreTips[genre]) {
+        genreTips[genre] = "У списку є «" + title + "» (" + year + ") у жанрі «" + genre + "».";
+      }
+
+      msg.textContent = "Додано «" + title + "» (" + year + ").";
+      msg.className = "msg-ok";
+      e.target.reset();
+      page = 1;
+      renderAll();
+    });
+
+    document.getElementById("toggleJsonBtn").addEventListener("click", () => {
+      const box = document.getElementById("jsonBox");
+      if (box.style.display === "none") {
+        box.textContent = JSON.stringify(items, null, 2);
+        box.style.display = "block";
+      } else {
+        box.style.display = "none";
+      }
+    });
+
+    renderAll();
+    loadPostersFromApi();
+  </script>
+</body>
+</html>
+
